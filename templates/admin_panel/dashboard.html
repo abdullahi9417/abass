@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Student Resource Platform{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h1 class="card-title"><i class="fas fa-cogs"></i> Admin Dashboard</h1>
+            <p class="text-muted">Manage platform content, users, and system settings.</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-book"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.total_materials }}</div>
+                <div class="stat-label">Study Materials</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-bullhorn"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.total_announcements }}</div>
+                <div class="stat-label">Announcements</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.active_events }}</div>
+                <div class="stat-label">Upcoming Events</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.total_events }}</div>
+                <div class="stat-label">Total Events</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-bolt"></i> Quick Actions</h3>
+        </div>
+        <div class="admin-actions">
+            <a href="{% url 'admin_panel:upload_material' %}" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-upload"></i>
+                </div>
+                <div class="action-content">
+                    <h4>Upload Material</h4>
+                    <p>Add new study materials for students</p>
+                </div>
+            </a>
+            
+            <a href="{% url 'admin_panel:create_announcement' %}" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <div class="action-content">
+                    <h4>Create Announcement</h4>
+                    <p>Post important notifications</p>
+                </div>
+            </a>
+            
+            <a href="{% url 'admin_panel:create_event' %}" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-calendar-plus"></i>
+                </div>
+                <div class="action-content">
+                    <h4>Schedule Event</h4>
+                    <p>Add upcoming academic events</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Management Sections -->
+    <div class="grid grid-3">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-book"></i> Recent Materials</h3>
+                <a href="{% url 'admin_panel:materials' %}" class="btn btn-primary btn-sm">View All</a>
+            </div>
+            {% for material in recent_materials %}
+            <div class="list-item">
+                <div class="item-content">
+                    <h5>{{ material.title }}</h5>
+                    <p class="text-muted">{{ material.course }} - {{ material.get_type_display }}</p>
+                    <small>{{ material.created_at|date:"M d, Y" }}</small>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted">No materials uploaded yet.</p>
+            {% endfor %}
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-bullhorn"></i> Recent Announcements</h3>
+                <a href="{% url 'admin_panel:announcements' %}" class="btn btn-primary btn-sm">View All</a>
+            </div>
+            {% for announcement in recent_announcements %}
+            <div class="list-item">
+                <div class="item-content">
+                    <h5>{{ announcement.title }}</h5>
+                    <p class="text-muted">{{ announcement.content|truncatewords:10 }}</p>
+                    <small>{{ announcement.created_at|date:"M d, Y" }}</small>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted">No announcements created yet.</p>
+            {% endfor %}
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-calendar"></i> Upcoming Events</h3>
+                <a href="{% url 'admin_panel:events' %}" class="btn btn-primary btn-sm">View All</a>
+            </div>
+            {% for event in upcoming_events %}
+            <div class="list-item">
+                <div class="item-content">
+                    <h5>{{ event.title }}</h5>
+                    <p class="text-muted">{{ event.description|truncatewords:8 }}</p>
+                    <small>{{ event.event_date|date:"M d, Y H:i" }}</small>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted">No upcoming events scheduled.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: transform 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+    opacity: 0.8;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.admin-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.action-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: rgba(102, 126, 234, 0.05);
+    border: 2px solid rgba(102, 126, 234, 0.1);
+    border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s;
+}
+
+.action-card:hover {
+    border-color: #667eea;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+}
+
+.action-icon {
+    font-size: 2rem;
+    color: #667eea;
+}
+
+.action-content h4 {
+    margin: 0 0 0.25rem 0;
+    color: #2d3748;
+}
+
+.action-content p {
+    margin: 0;
+    color: #718096;
+    font-size: 0.9rem;
+}
+
+.list-item {
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.list-item:last-child {
+    border-bottom: none;
+}
+
+.item-content h5 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1rem;
+}
+
+.item-content p {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.9rem;
+}
+</style>
+{% endblock %}

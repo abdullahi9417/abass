@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Student Resource Platform{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h1 class="card-title">Welcome to Your Dashboard</h1>
+            <p class="text-muted">Stay updated with the latest announcements, events, and study materials.</p>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.announcements_count }}</div>
+            <div class="stat-label">Announcements</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.events_count }}</div>
+            <div class="stat-label">Upcoming Events</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.materials_count }}</div>
+            <div class="stat-label">Study Materials</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.courses_count }}</div>
+            <div class="stat-label">Courses</div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-3">
+        <!-- Recent Announcements -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">📢 Recent Announcements</h3>
+            </div>
+            {% if announcements %}
+                {% for announcement in announcements %}
+                <div class="mb-3 pb-3" style="border-bottom: 1px solid #e9ecef;">
+                    <h5 class="mb-2">{{ announcement.title }}</h5>
+                    <p class="text-muted mb-2">{{ announcement.content|truncatewords:20 }}</p>
+                    <small class="text-muted">
+                        By {{ announcement.created_by.get_full_name|default:announcement.created_by.username }} - 
+                        {{ announcement.created_at|date:"M d, Y" }}
+                    </small>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No recent announcements.</p>
+            {% endif %}
+        </div>
+
+        <!-- Upcoming Events -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">📅 Upcoming Events</h3>
+            </div>
+            {% if events %}
+                {% for event in events %}
+                <div class="mb-3 pb-3" style="border-bottom: 1px solid #e9ecef;">
+                    <h5 class="mb-2">{{ event.title }}</h5>
+                    <p class="text-muted mb-2">{{ event.description|truncatewords:15 }}</p>
+                    <small class="text-primary">
+                        📅 {{ event.event_date|date:"M d, Y H:i" }}
+                    </small>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No upcoming events.</p>
+            {% endif %}
+        </div>
+
+        <!-- Recent Study Materials -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">📚 Recent Materials</h3>
+            </div>
+            {% if materials %}
+                {% for material in materials %}
+                <div class="mb-3 pb-3" style="border-bottom: 1px solid #e9ecef;">
+                    <h6 class="mb-1">{{ material.title }}</h6>
+                    <p class="text-muted mb-1" style="font-size: 0.9rem;">
+                        <strong>Course:</strong> {{ material.course }}<br>
+                        <strong>Type:</strong> {{ material.type }}
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">{{ material.created_at|date:"M d" }}</small>
+                        <a href="{% url 'materials:download' material.id %}" class="btn btn-primary btn-sm">
+                            📥 Download
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+                <div class="text-center mt-3">
+                    <a href="{% url 'materials:list' %}" class="btn btn-secondary">View All Materials</a>
+                </div>
+            {% else %}
+                <p class="text-muted">No study materials available yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h3 class="card-title">🚀 Quick Actions</h3>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'materials:list' %}" class="btn btn-primary">Browse Materials</a>
+            {% if user.is_staff %}
+            <a href="{% url 'admin_panel:dashboard' %}" class="btn btn-success">Admin Panel</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

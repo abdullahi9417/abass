@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}External Resources - Student Platform{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1><i class="fas fa-external-link-alt"></i> External Resources</h1>
+        <p>Discover helpful educational websites and resources for different faculties</p>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Search Resources</label>
+                    <input type="text" class="form-control" id="search" name="search" 
+                           value="{{ search_query }}" placeholder="Search by title or description...">
+                </div>
+                <div class="col-md-3">
+                    <label for="faculty" class="form-label">Faculty</label>
+                    <select class="form-select" id="faculty" name="faculty">
+                        <option value="">All Faculties</option>
+                        {% for faculty in faculties %}
+                            <option value="{{ faculty.id }}" {% if faculty_filter == faculty.id|stringformat:"s" %}selected{% endif %}>
+                                {{ faculty.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="type" class="form-label">Resource Type</label>
+                    <select class="form-select" id="type" name="type">
+                        <option value="">All Types</option>
+                        {% for type_value, type_label in resource_types %}
+                            <option value="{{ type_value }}" {% if resource_type == type_value %}selected{% endif %}>
+                                {{ type_label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label d-block">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Featured Resources -->
+    {% if featured_resources and not search_query and not faculty_filter and not resource_type %}
+    <div class="mb-5">
+        <h2 class="mb-4"><i class="fas fa-star text-warning"></i> Featured Resources</h2>
+        <div class="row">
+            {% for resource in featured_resources %}
+            <div class="col-md-4 mb-4">
+                <div class="card resource-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title">{{ resource.title }}</h5>
+                            <span class="badge bg-warning">
+                                <i class="fas fa-star"></i> Featured
+                            </span>
+                        </div>
+                        <p class="card-text">{{ resource.description|truncatewords:20 }}</p>
+                        <div class="resource-meta mb-3">
+                            <small class="text-muted">
+                                <i class="{{ resource.faculty.icon }}"></i> {{ resource.faculty.name }}
+                                | <i class="fas fa-tag"></i> {{ resource.get_resource_type_display }}
+                                {% if resource.is_free %}
+                                | <i class="fas fa-check-circle text-success"></i> Free
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="rating">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= resource.rating %}
+                                        <i class="fas fa-star text-warning"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <a href="{{ resource.url }}" target="_blank" class="btn btn-primary btn-sm">
+                                <i class="fas fa-external-link-alt"></i> Visit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Resources by Faculty -->
+    {% if not faculty_filter %}
+        {% for faculty in faculties %}
+            {% if faculty.resources.exists %}
+            <div class="faculty-section mb-5">
+                <div class="faculty-header">
+                    <h2><i class="{{ faculty.icon }}"></i> {{ faculty.name }}</h2>
+                    <p class="text-muted">{{ faculty.description }}</p>
+                </div>
+                
+                <div class="row">
+                    {% for resource in faculty.resources.all|slice:":6" %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card resource-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="card-title">{{ resource.title }}</h5>
+                                    {% if resource.is_featured %}
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-star"></i>
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                <p class="card-text">{{ resource.description|truncatewords:15 }}</p>
+                                <div class="resource-meta mb-3">
+                                    <small class="text-muted">
+                                        <i class="fas fa-tag"></i> {{ resource.get_resource_type_display }}
+                                        {% if resource.is_free %}
+                                        | <i class="fas fa-check-circle text-success"></i> Free
+                                        {% else %}
+                                        | <i class="fas fa-dollar-sign text-warning"></i> Paid
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="rating">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= resource.rating %}
+                                                <i class="fas fa-star text-warning"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    <a href="{{ resource.url }}" target="_blank" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-external-link-alt"></i> Visit
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                {% if faculty.resources.count > 6 %}
+                <div class="text-center">
+                    <a href="{% url 'resources:faculty' faculty.id %}" class="btn btn-outline-primary">
+                        View All {{ faculty.name }} Resources ({{ faculty.resources.count }})
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        {% endfor %}
+    {% else %}
+        <!-- Filtered Results -->
+        <div class="resources-grid">
+            {% if resources %}
+                <div class="row">
+                    {% for resource in resources %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card resource-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="card-title">{{ resource.title }}</h5>
+                                    {% if resource.is_featured %}
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-star"></i>
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                <p class="card-text">{{ resource.description|truncatewords:15 }}</p>
+                                <div class="resource-meta mb-3">
+                                    <small class="text-muted">
+                                        <i class="{{ resource.faculty.icon }}"></i> {{ resource.faculty.name }}
+                                        | <i class="fas fa-tag"></i> {{ resource.get_resource_type_display }}
+                                        {% if resource.is_free %}
+                                        | <i class="fas fa-check-circle text-success"></i> Free
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="rating">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= resource.rating %}
+                                                <i class="fas fa-star text-warning"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    <a href="{{ resource.url }}" target="_blank" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-external-link-alt"></i> Visit
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h3>No resources found</h3>
+                    <p class="text-muted">Try adjusting your search criteria</p>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.resource-card {
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.resource-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.faculty-section {
+    border-bottom: 1px solid #eee;
+    padding-bottom: 2rem;
+}
+
+.faculty-header h2 {
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.rating i {
+    font-size: 0.8rem;
+}
+
+.resource-meta {
+    border-top: 1px solid #eee;
+    padding-top: 0.5rem;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 2rem 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px;
+    margin-top: -1rem;
+}
+
+.page-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+</style>
+{% endblock %}

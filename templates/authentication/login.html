@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Student Resource Platform{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <h1>📚 Student Platform</h1>
+            <p>Access your academic resources</p>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}" class="form-label">Username:</label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <div class="text-danger mt-1">
+                        {% for error in form.username.errors %}
+                            <small>{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}" class="form-label">Password:</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <div class="text-danger mt-1">
+                        {% for error in form.password.errors %}
+                            <small>{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
+                Login
+            </button>
+        </form>
+        
+        <div class="text-center">
+            <p><a href="{% url 'authentication:register' %}">Don't have an account? Register here</a></p>
+        </div>
+        
+        <div class="demo-accounts">
+            <h4>Demo Accounts:</h4>
+            <p><strong>Student:</strong> Create a new account or use the admin account</p>
+            <p><strong>Admin:</strong> Create a superuser with <code>python manage.py createsuperuser</code></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
