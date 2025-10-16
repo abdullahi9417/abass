@@ -98,7 +98,7 @@ student-resource-platform/
 
 ### Prerequisites
 - Python 3.8 or higher
-- Git
+- Git 
 
 ### Installation Steps
 
